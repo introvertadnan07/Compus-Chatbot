@@ -1,0 +1,49 @@
+<%- include('layout') %>
+
+<div class="chat-container card shadow p-3 mx-auto" style="max-width: 600px;">
+  <h4 class="text-center text-primary mb-3">CampusMate Chatbot</h4>
+  <div id="chat-box" class="border rounded p-3 bg-white" style="height: 400px; overflow-y: auto;">
+    <div class="bot-message mb-2"><strong>Bot:</strong> Hi! I’m CampusMate. How can I help you today?</div>
+  </div>
+
+  <div class="input-group mt-3">
+    <input type="text" id="user-input" class="form-control" placeholder="Ask your question..." />
+    <button class="btn btn-primary" id="send-btn">Send</button>
+  </div>
+</div>
+
+<script>
+  const chatBox = document.getElementById("chat-box");
+  const userInput = document.getElementById("user-input");
+  const sendBtn = document.getElementById("send-btn");
+
+  sendBtn.addEventListener("click", sendMessage);
+  userInput.addEventListener("keypress", function (e) {
+    if (e.key === "Enter") sendMessage();
+  });
+
+  async function sendMessage() {
+    const message = userInput.value.trim();
+    if (!message) return;
+
+    // Display user message
+    chatBox.innerHTML += `<div class="user-message mb-2 text-end"><strong>You:</strong> ${message}</div>`;
+    chatBox.scrollTop = chatBox.scrollHeight;
+    userInput.value = "";
+
+    try {
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+      });
+
+      const data = await res.json();
+      const reply = data.reply || "Sorry, I didn't get that.";
+      chatBox.innerHTML += `<div class="bot-message mb-2"><strong>Bot:</strong> ${reply}</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    } catch (error) {
+      chatBox.innerHTML += `<div class="bot-message text-danger mb-2"><strong>Bot:</strong> Server error. Try again later.</div>`;
+    }
+  }
+</script>
